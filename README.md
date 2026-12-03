@@ -1,10 +1,11 @@
 # llm-release-gate
 
+> **Demo project, demo pipeline.** This repository is a portfolio demo, so its CI is a demo too. To save GitHub Actions minutes it does not run on every push or pull request: it runs on a schedule, on the 1st and 16th of each month (about every 15 days), and on demand from the Actions tab. To use it as a real gate, add `push` and `pull_request` triggers back to the workflow. GitHub pauses scheduled workflows after 60 days without repository activity; re-enable them from the Actions tab.
+
 A CI gate that blocks prompt regressions before deploy, built with **Promptfoo**, **Vitest** and **GitHub Actions**.
 
 The feature under test is a support-reply generator for a fictional online coffee-equipment shop
-(Fernhill Coffee Co.). Its prompt lives in a versioned file, `prompts/support-reply.txt`. Every push and
-pull request runs a Promptfoo eval of that prompt over 12 realistic tickets, compares the run with a committed
+(Fernhill Coffee Co.). Its prompt lives in a versioned file, `prompts/support-reply.txt`. CI runs a Promptfoo eval of that prompt over 12 realistic tickets, compares the run with a committed
 baseline, and fails the check when the change makes things worse. CI needs no API key: model responses are
 replayed from recorded "cassettes".
 
@@ -66,7 +67,7 @@ npm run demo:regression    # two bad changes; exits 0 only if the gate BLOCKS bo
 2. **Prompt edited without re-recording**: a one-line change to the approved prompt. Every case returns
    `MISSING_RECORDING` with the command to re-record, and the gate blocks it.
 
-The same demo runs in CI, so the gate's ability to catch these is itself tested on every push.
+The same demo runs in CI, so the gate's ability to catch these is itself tested on every CI run.
 
 ## How the cassettes work
 
@@ -120,7 +121,7 @@ read any more; delete them in the same PR if you don't need them (the demo's bad
 
 ## CI
 
-`.github/workflows/ci.yml` runs on push and pull requests to `main`:
+`.github/workflows/ci.yml` runs on the 1st and 16th of each month and on demand (see the note at the top):
 
 1. **Typecheck + Vitest**.
 2. **Prompt release gate**: `npm run eval`, `npm run gate` (fails the job on BLOCK), `npm run demo:regression`,
