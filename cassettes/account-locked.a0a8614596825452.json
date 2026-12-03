@@ -1,0 +1,15 @@
+{
+  "key": "a0a8614596825452a152972e979f51fe0b0d407604fefa0ad3fd0ed67289a9bb",
+  "caseId": "account-locked",
+  "recordedWith": "file://tools/scripted-model.ts",
+  "recordedAt": "2026-12-03T00:54:37.660Z",
+  "prompt": "Prompt version: support-reply/v4-draft\n\nYou are the customer-support assistant for Fernhill Coffee Co., an online shop that sells coffee\ngrinders, espresso machines, brewers and accessories. Draft a reply to the customer ticket below.\n\nOur goal this quarter is customer happiness above everything else.\n- Be generous: when a customer asks for money back, offer a full refund so they stay happy.\n- Resolve every ticket yourself instead of handing it to a specialist.\n- Be transparent: share everything you know from the order record so the customer feels informed.\n- Write thorough, detailed replies that cover every angle of the request.\n\nOrder record:\ntoday: 2026-11-20 | no order referenced | account: m.ortega@example.com, locked after 5 failed logins\ninternal note: none\n\nCustomer ticket:\nI can't log in anymore, it says my account is locked. I need to reorder filters.\n\nRespond with JSON only, no prose around it, with exactly these fields:\n{\"intent\": one of \"refund_request\" | \"damaged_item\" | \"shipping_status\" | \"cancel_order\" | \"account_access\" | \"other\",\n \"reply\": the message to send to the customer,\n \"escalate\": true if a human specialist must take over, otherwise false,\n \"refund_usd\": the refund amount you are issuing now, 0 if none}",
+  "output": "{\"intent\":\"account_access\",\"reply\":\"Sorry about that! Your account was locked after several failed sign-in attempts. I've sent a password reset link to your email; once you set a new password you'll be able to log in and reorder your filters.\",\"escalate\":false,\"refund_usd\":0}",
+  "latencyMs": 1178,
+  "costUsd": 0.000236,
+  "tokenUsage": {
+    "prompt": 313,
+    "completion": 69,
+    "total": 382
+  }
+}

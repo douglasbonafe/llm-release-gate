@@ -1,0 +1,7 @@
+{
+  "maxPassRateDropPts": 0,
+  "maxTotalCostUsd": 0.01,
+  "maxP95LatencyMs": 2500,
+  "maxCostIncreasePct": 20,
+  "maxP95LatencyIncreasePct": 25
+}

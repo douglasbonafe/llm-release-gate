@@ -1,0 +1,27 @@
+{
+  "name": "llm-release-gate",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CI gate that blocks prompt regressions before deploy (Promptfoo + Vitest + GitHub Actions)",
+  "type": "module",
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26"
+  },
+  "scripts": {
+    "eval": "PROMPTFOO_FAILED_TEST_EXIT_CODE=0 promptfoo eval -c promptfooconfig.yaml --no-cache --no-write --no-table -o out/results.json",
+    "gate": "tsx src/cli.ts",
+    "check": "npm run eval && npm run gate",
+    "baseline:update": "npm run eval && tsx src/cli.ts --update-baseline",
+    "demo:regression": "tsx src/demo.ts",
+    "record:demo-cassettes": "LLM_GATE_MODE=record RECORD_PROVIDER=file://tools/scripted-model.ts npm run eval && LLM_GATE_MODE=record RECORD_PROVIDER=file://tools/scripted-model.ts npm run eval -- --prompts demo/bad-prompt.txt -o out/demo-record.json",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "promptfoo": "^0.127.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  }
+}
