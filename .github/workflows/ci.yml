@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  PROMPTFOO_DISABLE_TELEMETRY: '1'
+  PROMPTFOO_DISABLE_UPDATE: '1'
+
+jobs:
+  unit:
+    name: Typecheck + Vitest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  release-gate:
+    name: Prompt release gate
+    needs: unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Replays committed cassettes: no API key, no network calls to a model.
+      - name: Promptfoo eval (current prompt)
+        run: npm run eval
+      # Compares with baseline/baseline.json, writes the summary to $GITHUB_STEP_SUMMARY,
+      # exits 1 (fails the PR) on BLOCK.
+      - name: Gate against baseline
+        run: npm run gate
+      # Proves the gate still catches known-bad changes; fails if either one gets through.
+      - name: Regression demo (both scenarios must be BLOCKED)
+        run: npm run demo:regression
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gate-output
+          path: out/
+          if-no-files-found: ignore

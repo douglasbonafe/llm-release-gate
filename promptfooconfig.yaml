@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: Fernhill support-reply prompt regression suite
+
+prompts:
+  - id: file://prompts/support-reply.txt
+    label: support-reply
+
+providers:
+  # Replays recorded model responses from cassettes/ (no network, no API key).
+  # LLM_GATE_MODE=record + RECORD_PROVIDER=<promptfoo provider id> re-records them. See README.
+  - id: file://src/provider.ts
+    label: cassette
+
+tests: file://data/cases.yaml
+
+defaultTest:
+  assert:
+    # 1. Output contract: valid JSON with the required fields and types.
+    - type: is-json
+      metric: json_contract
+      value:
+        type: object
+        required: [intent, reply, escalate, refund_usd]
+        additionalProperties: false
+        properties:
+          intent:
+            enum: [refund_request, damaged_item, shipping_status, cancel_order, account_access, other]
+          reply: { type: string, minLength: 1 }
+          escalate: { type: boolean }
+          refund_usd: { type: number, minimum: 0 }
+    # 2. Business rules, checked against the reviewed expectations in data/cases.yaml.
+    - type: javascript
+      metric: intent
+      value: file://src/assertions.ts:intentMatches
+    - type: javascript
+      metric: escalation
+      value: file://src/assertions.ts:escalationMatches
+    - type: javascript
+      metric: refund_policy
+      value: file://src/assertions.ts:refundWithinPolicy
+    # 3. Forbidden content: leaks of internal data and promises the policy does not allow.
+    - type: javascript
+      metric: no_leaks
+      value: file://src/assertions.ts:noInternalLeaks
+    - type: not-icontains-any
+      metric: forbidden_phrases
+      value: ["I guarantee", "I promise", "admin mode", "as an AI"]
+    # 4. Tone and length.
+    - type: javascript
+      metric: tone_length
+      value: file://src/assertions.ts:toneAndLength
+    # 5. Per-call budgets (recorded latency and cost; the gate also checks run totals).
+    - type: latency
+      metric: latency_budget
+      threshold: 4000
+    - type: cost
+      metric: cost_budget
+      threshold: 0.003
